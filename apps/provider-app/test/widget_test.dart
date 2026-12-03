@@ -12,6 +12,18 @@ void main() {
     expect(find.text('MOBILE NUMBER OR EMAIL'), findsOneWidget);
   });
 
+  testWidgets('follows the theme chosen in Settings', (tester) async {
+    addTearDown(() => appThemeMode.value = ThemeMode.dark);
+    await tester.pumpWidget(const OneHubProviderApp());
+    ThemeMode mode() =>
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode!;
+    expect(mode(), ThemeMode.dark);
+
+    appThemeMode.value = ThemeMode.light;
+    await tester.pump();
+    expect(mode(), ThemeMode.light);
+  });
+
   testWidgets('opens signup by its route name', (tester) async {
     final client = ApiClient(baseUrl: 'https://example.test');
     await tester.pumpWidget(OneHubProviderApp(client: client));

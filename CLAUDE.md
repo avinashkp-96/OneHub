@@ -1325,6 +1325,32 @@ login, and /#/no-such-page opens login. The customer app names `/signup` but
 has neither guard, so its direct signup address likely has the same blank back
 arrow; not checked or changed here. Tests: provider 210 (96.6%).
 
+2026-12-03 (theme switch): both apps can now be switched between light and
+dark. Settings (Profile > Settings) opens with an Appearance section: System,
+Light and Dark as three chips in the Availability chip style, under a heading
+like About's; a Notifications heading now sits above the switches. A choice
+applies at once and is saved on the device, not the account, so it holds
+before login (shared `ThemeModeSetting` / `appThemeMode`, kept in
+flutter_secure_storage under `theme_mode`). Per the user's go-ahead it starts
+on Dark, so nothing changes until someone picks another; before this the apps
+followed the device setting. Each app's `main` reads the choice before
+`runApp` and its MaterialApp listens to it. The light theme already existed
+but had no glows; `PageGlow` and `GlowCard` now draw fainter blue ones in
+light (`OneHubColors.glowBlue1Light`, `glowLightOnLight`), and the customer
+Home's Post requirement button swaps its white circle and dark arrows the
+other way round on the light card. Checked in light in the browser: provider
+login, signup, Home, Incoming requests, Active jobs, job detail, Profile,
+Business details, Payout & documents, Plans, Earnings, Notifications,
+Settings; customer signup, Home, My requests, request detail, categories,
+services, the request form, search, Settings. Not opened in light: Ratings,
+Availability, Certification, Help, Terms, Saved addresses, bids list, rating,
+price range, reset password; they use the same theme-aware pieces. Tests: shared 177 (97.5%), customer 191 (98.6%), provider 211 (96.5%).
+
+2026-12-03 (settings row label): the Settings row on Profile read
+"Notifications and about" in both apps, which hid the new theme switch. It now
+reads "Appearance, notifications and about". The Settings tests in both apps'
+profile_screen_test.dart check the new label. Tests: customer 191, provider 211, all passing; analyze clean.
+
 Semantic success/warning/danger colors stay separate from the Material
 color slots (there's no built-in success/warning concept). Full-width
 48px-tall primary CTAs for outdoor/gloved-hand use are kept from the

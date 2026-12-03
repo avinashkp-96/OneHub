@@ -191,10 +191,20 @@ void main() {
       MaterialApp(theme: OneHubTheme.light(), home: const DashboardScreen()),
     );
 
+    // On the light card the circle is near-black, so the arrows are white.
     final chevrons = tester
         .widgetList<Icon>(find.byIcon(OneHubIcons.chevronRight))
-        .where((icon) => icon.color == OneHubColors.surfaceDark);
+        .where((icon) => icon.color == Colors.white);
     expect(chevrons, hasLength(2));
+    final circle = tester.widget<Container>(find
+        .ancestor(
+            of: find.byIcon(OneHubIcons.chevronRight).first,
+            matching: find.byWidgetPredicate((w) =>
+                w is Container &&
+                w.decoration is BoxDecoration &&
+                (w.decoration as BoxDecoration).shape == BoxShape.circle))
+        .first);
+    expect((circle.decoration as BoxDecoration).color, OneHubColors.surfaceDark);
 
     // The pair is laid out in a fixed-size Stack (not Row + Transform), so
     // its bounding box matches what's actually painted and Center's

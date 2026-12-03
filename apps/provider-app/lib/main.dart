@@ -6,7 +6,12 @@ import 'features/auth/signup_screen.dart';
 import 'features/home/home_shell.dart';
 import 'features/requirements/incoming_requests_screen.dart';
 
-void main() => runApp(const OneHubProviderApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Read the saved theme first, so the app never opens in the wrong one.
+  await appThemeMode.load();
+  runApp(const OneHubProviderApp());
+}
 
 final _navigator = GlobalKey<NavigatorState>();
 final _messenger = GlobalKey<ScaffoldMessengerState>();
@@ -18,17 +23,21 @@ class OneHubProviderApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     sendToLoginOnSessionExpiry(client ?? api, _navigator, _messenger);
-    return MaterialApp(
-      navigatorKey: _navigator,
-      scaffoldMessengerKey: _messenger,
-      title: 'OneHub Provider',
-      debugShowCheckedModeBanner: false,
-      theme: OneHubTheme.light(),
-      darkTheme: OneHubTheme.dark(),
-      initialRoute: '/login',
-      routes: _routes,
-      onGenerateInitialRoutes: initialRoutes,
-      onUnknownRoute: (_) => _route('/login'),
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: appThemeMode,
+      builder: (_, mode, __) => MaterialApp(
+        navigatorKey: _navigator,
+        scaffoldMessengerKey: _messenger,
+        title: 'OneHub Provider',
+        debugShowCheckedModeBanner: false,
+        theme: OneHubTheme.light(),
+        darkTheme: OneHubTheme.dark(),
+        themeMode: mode,
+        initialRoute: '/login',
+        routes: _routes,
+        onGenerateInitialRoutes: initialRoutes,
+        onUnknownRoute: (_) => _route('/login'),
+      ),
     );
   }
 

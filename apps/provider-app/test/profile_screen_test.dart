@@ -402,6 +402,7 @@ void main() {
     addTearDown(() => toggle.value = before);
     await pumpScreen(tester);
 
+    expect(find.text('Appearance, notifications and about'), findsOneWidget);
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsScreen), findsOneWidget);

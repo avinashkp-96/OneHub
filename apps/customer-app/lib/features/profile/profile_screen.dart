@@ -178,7 +178,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 OneHubLinkTile(
                   icon: OneHubIcons.notification,
                   title: 'Settings',
-                  subtitle: 'Notifications and about',
+                  subtitle: 'Appearance, notifications and about',
                   onTap: () => Navigator.of(context).push(MaterialPageRoute(
                       builder: (_) => SettingsScreen(
                           api: api,

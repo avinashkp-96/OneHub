@@ -186,8 +186,8 @@ class _TopRowState extends State<_TopRow> {
       await saveCustomerLocation(picked);
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Could not save your location. ${userMessage(e)}')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text('Could not save your location. ${userMessage(e)}')));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -338,6 +338,7 @@ class _HeroCard extends StatelessWidget {
         dark ? OneHubColors.textSecondaryDark : OneHubColors.textSecondaryLight;
     // Lighter than the card behind it (per the reference) rather than the
     // solid, darker navBarFillDark/Light tone used elsewhere.
+    final arrow = dark ? OneHubColors.surfaceDark : Colors.white;
     final ctaFill = dark
         ? Colors.white.withValues(alpha: 0.12)
         : Colors.black.withValues(alpha: 0.06);
@@ -397,8 +398,12 @@ class _HeroCard extends StatelessWidget {
                     Container(
                       width: 32,
                       height: 32,
-                      decoration: const BoxDecoration(
-                          shape: BoxShape.circle, color: Colors.white),
+                      // White on the dark card, near-black on the light
+                      // one, with the arrows the other way round.
+                      decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color:
+                              dark ? Colors.white : OneHubColors.surfaceDark),
                       // A slide-button affordance ("»") — Iconly has no
                       // double-chevron glyph, so this is two overlapped
                       // chevronRight icons in a Stack (not Row +
@@ -406,7 +411,7 @@ class _HeroCard extends StatelessWidget {
                       // original layout width, so the Row's bounding box was
                       // wider than what actually got painted, throwing off
                       // Center's alignment).
-                      child: const Center(
+                      child: Center(
                         child: SizedBox(
                           width: 20,
                           height: 14,
@@ -415,12 +420,12 @@ class _HeroCard extends StatelessWidget {
                               Positioned(
                                 left: 0,
                                 child: Icon(OneHubIcons.chevronRight,
-                                    size: 14, color: OneHubColors.surfaceDark),
+                                    size: 14, color: arrow),
                               ),
                               Positioned(
                                 left: 6,
                                 child: Icon(OneHubIcons.chevronRight,
-                                    size: 14, color: OneHubColors.surfaceDark),
+                                    size: 14, color: arrow),
                               ),
                             ],
                           ),

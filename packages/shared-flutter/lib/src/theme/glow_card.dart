@@ -19,8 +19,8 @@ import 'onehub_theme.dart';
 /// cards (dashboard sections, category tiles, request/bid list rows), which
 /// would turn a subtle effect into a distracting, repeated one.
 ///
-/// Drop-in replacement for a bare `Card(child: ...)`. Only renders the glow
-/// in dark mode, matching the reference (no light-mode equivalent).
+/// Drop-in replacement for a bare `Card(child: ...)`. The light theme gets a
+/// fainter glow of the same blue (`OneHubColors.glowBlue1Light`).
 class GlowCard extends StatelessWidget {
   final Widget child;
   const GlowCard({super.key, required this.child});
@@ -33,6 +33,7 @@ class GlowCard extends StatelessWidget {
     final cardBorder =
         dark ? OneHubColors.cardBorderDark : OneHubColors.cardBorderLight;
     final radius = BorderRadius.circular(OneHubTheme.radiusFormCard);
+    final glow = dark ? OneHubColors.glowBlue1 : OneHubColors.glowBlue1Light;
 
     return Container(
       decoration: BoxDecoration(
@@ -43,28 +44,24 @@ class GlowCard extends StatelessWidget {
         borderRadius: radius,
         child: Stack(
           children: [
-            if (dark)
-              Positioned.fill(
-                child: Align(
-                  alignment: Alignment.bottomLeft,
-                  child: FractionallySizedBox(
-                    widthFactor: 0.75,
-                    heightFactor: 0.55,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: RadialGradient(
-                          center: Alignment.bottomLeft,
-                          radius: 1.1,
-                          colors: [
-                            OneHubColors.glowBlue1,
-                            OneHubColors.glowBlue1.withValues(alpha: 0)
-                          ],
-                        ),
+            Positioned.fill(
+              child: Align(
+                alignment: Alignment.bottomLeft,
+                child: FractionallySizedBox(
+                  widthFactor: 0.75,
+                  heightFactor: 0.55,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        center: Alignment.bottomLeft,
+                        radius: 1.1,
+                        colors: [glow, glow.withValues(alpha: 0)],
                       ),
                     ),
                   ),
                 ),
               ),
+            ),
             child,
           ],
         ),
@@ -77,8 +74,8 @@ class GlowCard extends StatelessWidget {
 /// page's content — typically a [GlowCard]: a light glow anchored
 /// top-right, and a soft blue glow (`OneHubColors.glowBlue1`) anchored
 /// bottom-right. Wrap a screen's body in this wherever these page-level
-/// glows should show, applied consistently across every screen. Only
-/// renders in dark mode, matching the reference.
+/// glows should show, applied consistently across every screen. The light
+/// theme gets soft blue tints in their place (see [OneHubColors]).
 ///
 /// When the enclosing [Scaffold] has an app bar, the body starts below it,
 /// so the glows extend upward by the app bar's height and paint behind it
@@ -91,7 +88,6 @@ class PageGlow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
-    if (!dark) return child;
 
     final scaffold = Scaffold.maybeOf(context);
     final appBarHeight = scaffold != null && scaffold.hasAppBar
@@ -125,8 +121,10 @@ class PageGlow extends StatelessWidget {
       fit: StackFit.expand,
       clipBehavior: Clip.none,
       children: [
-        glow(Alignment.topRight, OneHubColors.glowLight),
-        glow(Alignment.bottomRight, OneHubColors.glowBlue1),
+        glow(Alignment.topRight,
+            dark ? OneHubColors.glowLight : OneHubColors.glowLightOnLight),
+        glow(Alignment.bottomRight,
+            dark ? OneHubColors.glowBlue1 : OneHubColors.glowBlue1Light),
         child,
       ],
     );

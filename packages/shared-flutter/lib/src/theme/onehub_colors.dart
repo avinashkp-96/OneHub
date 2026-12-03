@@ -57,6 +57,12 @@ abstract final class OneHubColors {
   static const glowLight =
       Color(0x1FFFFFFF); // rgba(255,255,255,0.12), top-right
 
+  // Light-theme counterparts of the two glows, derived (the guide documents
+  // dark only): the same blue, fainter on white, and a soft blue tint in
+  // place of the white highlight, which would not show on a white page.
+  static const glowBlue1Light = Color(0x1F3B82F6); // rgba(59,130,246,0.12)
+  static const glowLightOnLight = Color(0x143B82F6); // rgba(59,130,246,0.08)
+
   // CurvedNavBar's floating bar fill — solid (not translucent like
   // cardFillDark) since it sits over arbitrary scrolling content, not a
   // fixed dark backdrop, and needs to read clearly at any scroll position.

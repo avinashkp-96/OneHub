@@ -260,6 +260,7 @@ void main() {
           {'requestUpdates': true, 'reminders': true, 'offers': false},
     });
 
+    expect(find.text('Appearance, notifications and about'), findsOneWidget);
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
     expect(find.byType(SettingsScreen), findsOneWidget);

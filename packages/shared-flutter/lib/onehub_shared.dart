@@ -28,3 +28,4 @@ export 'src/theme/glow_card.dart';
 export 'src/theme/onehub_colors.dart';
 export 'src/theme/onehub_icons.dart';
 export 'src/theme/onehub_theme.dart';
+export 'src/theme/theme_mode_setting.dart';

@@ -183,7 +183,8 @@ void main() {
     late ValueNotifier<bool> push;
     late ValueNotifier<bool> promo;
 
-    Future<void> pumpSettings(WidgetTester tester, ApiClient api) async {
+    Future<void> pumpSettings(WidgetTester tester, ApiClient api,
+        {ThemeModeSetting? themeMode}) async {
       tallView(tester);
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(
@@ -197,6 +198,7 @@ void main() {
         home: SettingsScreen(
           api: api,
           appName: 'OneHub Test',
+          themeMode: themeMode,
           toggles: [
             SettingsToggle(
                 key: 'push',
@@ -204,14 +206,19 @@ void main() {
                 subtitle: 'Request updates',
                 value: push),
             SettingsToggle(
-                key: 'promo', title: 'Offers', subtitle: 'Promotions', value: promo),
+                key: 'promo',
+                title: 'Offers',
+                subtitle: 'Promotions',
+                value: promo),
           ],
         ),
       ));
     }
 
     bool enabled(WidgetTester tester, String key) =>
-        tester.widget<SwitchListTile>(find.byKey(Key('setting-$key'))).onChanged !=
+        tester
+            .widget<SwitchListTile>(find.byKey(Key('setting-$key')))
+            .onChanged !=
         null;
 
     testWidgets('loads the saved switches, disabled until they arrive',
@@ -230,7 +237,42 @@ void main() {
       expect(find.byType(GlowCard), findsOneWidget);
       expect(find.text('OneHub Test'), findsOneWidget);
       expect(find.text('Version 1.0.0'), findsOneWidget);
-      expect(find.text('Settings are saved to your account.'), findsOneWidget);
+      expect(
+          find.text('Notification settings are saved to your account. '
+              'The theme is saved on this device.'),
+          findsOneWidget);
+    });
+
+    testWidgets('the Appearance card shows and changes the theme',
+        (tester) async {
+      final theme = ThemeModeSetting();
+      await pumpSettings(tester, fakeApi(), themeMode: theme);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Appearance'), findsOneWidget);
+      expect(find.text('Notifications'), findsOneWidget);
+      bool selected(String name) => tester
+          .widget<Semantics>(find
+              .descendant(
+                  of: find.byKey(Key('theme-$name')),
+                  matching: find.byType(Semantics))
+              .first)
+          .properties
+          .selected!;
+      expect(selected('dark'), isTrue, reason: 'dark is the starting theme');
+      expect(selected('light'), isFalse);
+
+      await tester.tap(find.text('Light'));
+      await tester.pumpAndSettle();
+      expect(theme.value, ThemeMode.light);
+      expect(selected('light'), isTrue);
+      expect(selected('dark'), isFalse);
+
+      await tester.tap(find.text('System'));
+      await tester.pumpAndSettle();
+      expect(theme.value, ThemeMode.system);
+      expect(calls, ['GET /users/me/settings'],
+          reason: 'the theme is not sent to the account');
     });
 
     testWidgets('saves a flip to the account', (tester) async {
@@ -253,8 +295,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(promo.value, isTrue, reason: 'back to the saved value');
-      expect(find.text('Could not save that change. Try again.'),
-          findsOneWidget);
+      expect(
+          find.text('Could not save that change. Try again.'), findsOneWidget);
     });
 
     testWidgets('says so when the switches cannot load, and stays disabled',
@@ -262,8 +304,8 @@ void main() {
       await pumpSettings(tester, fakeApi(loadFails: true));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('Could not load your settings'),
-          findsOneWidget);
+      expect(
+          find.textContaining('Could not load your settings'), findsOneWidget);
       expect(enabled(tester, 'push'), isFalse);
     });
   });
