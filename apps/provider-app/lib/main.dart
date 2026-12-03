@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:onehub_shared/onehub_shared.dart';
 import 'core/api.dart';
 import 'features/auth/login_screen.dart';
+import 'features/auth/signup_screen.dart';
 import 'features/home/home_shell.dart';
 import 'features/requirements/incoming_requests_screen.dart';
 
@@ -25,11 +26,28 @@ class OneHubProviderApp extends StatelessWidget {
       theme: OneHubTheme.light(),
       darkTheme: OneHubTheme.dark(),
       initialRoute: '/login',
-      routes: {
+      routes: _routes,
+      onGenerateInitialRoutes: initialRoutes,
+      onUnknownRoute: (_) => _route('/login'),
+    );
+  }
+
+  Map<String, WidgetBuilder> get _routes => {
         '/login': (_) => const LoginScreen(),
+        '/signup': (_) => SignupScreen(client: client),
         '/dashboard': (_) => const HomeShell(),
         '/incoming-requests': (_) => const IncomingRequestsScreen(),
-      },
-    );
+      };
+
+  Route<void> _route(String name) => MaterialPageRoute(
+      settings: RouteSettings(name: name), builder: _routes[name]!);
+
+  /// The pages a web address opens on. Signup gets login underneath, so its
+  /// back arrow has somewhere to go; an unknown address opens login.
+  @visibleForTesting
+  List<Route<void>> initialRoutes(String name) {
+    if (!_routes.containsKey(name)) return [_route('/login')];
+    if (name == '/signup') return [_route('/login'), _route('/signup')];
+    return [_route(name)];
   }
 }

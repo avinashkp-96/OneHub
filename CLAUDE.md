@@ -1312,6 +1312,19 @@ customer 190, provider 206.
 "Upcoming job", per the user; nothing else on the card changed. Tests: provider
 206.
 
+2026-11-27 (provider signup address): opening localhost:8082/#/signup showed a
+blank page, because the provider app had no `/signup` route (the Sign up link
+pushes the screen directly). `main.dart` now names it, passing the app's
+`client`. Opened by address, signup was then the only page, so its back arrow
+left a blank screen; `initialRoutes` (the app's `onGenerateInitialRoutes`)
+puts login under signup, opens any other known address on its own as before,
+and opens login for an unknown one, which `onUnknownRoute` also does for an
+unknown pushed name (a release web build used to fail there with a null check).
+Checked in the browser: /#/signup shows step 1, its back arrow returns to
+login, and /#/no-such-page opens login. The customer app names `/signup` but
+has neither guard, so its direct signup address likely has the same blank back
+arrow; not checked or changed here. Tests: provider 210 (96.6%).
+
 Semantic success/warning/danger colors stay separate from the Material
 color slots (there's no built-in success/warning concept). Full-width
 48px-tall primary CTAs for outdoor/gloved-hand use are kept from the
